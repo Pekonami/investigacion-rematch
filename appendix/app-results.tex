@@ -1,1 +1,185 @@
-demostraciones por ver
+%!TEX root = ../main/main.tex
+
+\subsection{Correctness of the Glushkov construction}
+\label{app:glushkov-correctness}
+
+Theorem~\ref{theo:glushkov-correct} states that $G_\gamma$ and $\gamma$
+define the same document spanner. The proof has three short steps.
+\begin{enumerate}
+  \item The regex semantics of $\gamma$ agrees with the word semantics
+        of $E=\tau(\gamma)$ (Lemma~\ref{lem:rgx-word}).
+  \item $G_\gamma$ recognizes the same language as $E$
+        (Lemma~\ref{lem:glushkov-language}).
+  \item The word semantics of $E$ agrees with the VA semantics of
+        $G_\gamma$ (Lemma~\ref{lem:word-va}).
+\end{enumerate}
+The two numbered claims of the development are the two inclusions of
+Lemma~\ref{lem:rgx-word}: every mapping of $\gamma$ has a correct
+witness word in $\mathcal L(\tau(\gamma))$, and every correct word of
+$\mathcal L(\tau(\gamma))$ induces a mapping of $\gamma$.
+
+\paragraph{Words read from a position.}
+Fix a document $d$ and a position $i$. Let $w=o_1\cdots o_m$ be a valid
+word over $\Omega$ with $\pi_\Sigma(w)=d(i,j\rangle$ for some $j$. We
+write $\mu_w^i$ for the mapping that assigns to each variable $x$
+occurring in $w$ the span $[i+a_x,i+b_x\rangle$, where $a_x$ and $b_x$
+are the numbers of letters of $\Sigma$ that occur in $w$ before the
+opening and the closing marker of $x$. For $i=1$ this is exactly
+$\mu_w$ from Definition~\ref{def:word-mapping}.
+
+\begin{remark}[Order of the markers]
+\label{rem:marker-order}
+A witness word reads the document from left to right, so the opening
+markers appear in non-decreasing order of their opening positions: this
+is the order $x_1<x_2<\cdots<x_n$ of the development. When two variables
+open at the same position, the witness orders them as the expression
+nests the captures. The lemma therefore asserts the existence of a
+witness word rather than a word determined by $\mu$ alone.
+\end{remark}
+
+\begin{lemma}[Regex semantics equals word semantics]
+\label{lem:rgx-word}
+For every regex formula $\gamma$, document $d$, span $s=[i,j\rangle$ of
+$d$, and mapping $\mu$,
+\[
+  (s,\mu)\in[\gamma]_d
+  \quad\Longleftrightarrow\quad
+  \text{there is a valid } w\in\mathcal L(\tau(\gamma))
+  \text{ with } \pi_\Sigma(w)=d(s) \text{ and } \mu=\mu_w^i .
+\]
+\end{lemma}
+
+\begin{proof}
+Induction on $\gamma$.
+
+\emph{Base cases.}
+For $\gamma=\varepsilon$ the only word of
+$\mathcal L(\tau(\varepsilon))$ is $\varepsilon$, which is valid,
+satisfies $\pi_\Sigma(\varepsilon)=\varepsilon=d(s)$ exactly when
+$d(s)=\varepsilon$, and induces $\mu_\varepsilon^i=\varnothing$. This is
+the clause for $[\varepsilon]_d$. The case $\gamma=a$ is identical, with
+the word $a$.
+
+\emph{Capture.}
+Let $\gamma=x\{\gamma_0\}$. If $(s,\mu)\in[x\{\gamma_0\}]_d$, the table
+gives $(s,\mu')\in[\gamma_0]_d$ with $x\notin\operatorname{dom}(\mu')$
+and $\mu=[x\mapsto s]\cup\mu'$. By the induction hypothesis there is a
+valid $w_0\in\mathcal L(\tau(\gamma_0))$ with
+$\pi_\Sigma(w_0)=d(s)$ and $\mu'=\mu_{w_0}^i$. Then
+$w=x\vdash w_0\dashv x$ is a valid word of
+$\mathcal L(\tau(\gamma))$ that satisfies $\pi_\Sigma(w)=d(s)$, and
+\[
+  \mu_w^i
+  =\bigl[x\mapsto[i,i+|\pi_\Sigma(w_0)|\rangle\bigr]\cup\mu_{w_0}^i
+  =[x\mapsto s]\cup\mu'
+  =\mu,
+\]
+because $s=[i,j\rangle$ and $j=i+|\pi_\Sigma(w_0)|$.
+Conversely, every word of $\mathcal L(\tau(\gamma))$ has the form
+$x\vdash w_0\dashv x$ with $w_0\in\mathcal L(\tau(\gamma_0))$. If it is
+valid, then $w_0$ is valid and contains no marker of $x$, so the
+induction hypothesis gives $(s,\mu_{w_0}^i)\in[\gamma_0]_d$, and the
+table gives $(s,\mu_w^i)\in[x\{\gamma_0\}]_d$.
+
+\emph{Concatenation.}
+Let $\gamma=\gamma_1\cdot\gamma_2$ and write
+$E_r=\tau(\gamma_r)$. If
+$(s,\mu)\in[\gamma_1\cdot\gamma_2]_d$, the table gives
+$(s_1,\mu_1)\in[\gamma_1]_d$ and $(s_2,\mu_2)\in[\gamma_2]_d$ with
+$s=s_1\cdot s_2$, $\operatorname{dom}(\mu_1)\cap
+\operatorname{dom}(\mu_2)=\varnothing$, and $\mu=\mu_1\cup\mu_2$. Let
+$s_1=[i,k\rangle$ and $s_2=[k,j\rangle$. The induction hypothesis
+yields valid words $w_1\in\mathcal L(E_1)$ and $w_2\in\mathcal L(E_2)$
+with $\pi_\Sigma(w_1)=d(s_1)$, $\pi_\Sigma(w_2)=d(s_2)$,
+$\mu_1=\mu_{w_1}^i$, and $\mu_2=\mu_{w_2}^k$. Then $w=w_1w_2$ is valid,
+belongs to $\mathcal L(E_1\cdot E_2)=\mathcal L(\tau(\gamma))$,
+satisfies $\pi_\Sigma(w)=d(s)$, and $\mu_w^i=\mu_1\cup\mu_2=\mu$, since
+the markers of $w_2$ are read from position $k$.
+Conversely, let $w\in\mathcal L(\tau(\gamma))$ be valid with
+$\pi_\Sigma(w)=d(s)$, and write $w=w_1w_2$ with
+$w_1\in\mathcal L(E_1)$ and $w_2\in\mathcal L(E_2)$. Each capture of
+$\gamma_r$ contributes a matched pair of markers inside $E_r$, so no
+marker pair is split between $w_1$ and $w_2$; and since $w$ is valid,
+no variable occurs in both factors. Hence $w_1$ and $w_2$ are valid and
+their domains are disjoint. With $k=i+|\pi_\Sigma(w_1)|$, the induction
+hypothesis gives $(s_1,\mu_{w_1}^i)\in[\gamma_1]_d$ and
+$(s_2,\mu_{w_2}^k)\in[\gamma_2]_d$, where $s_1=[i,k\rangle$ and
+$s_2=[k,j\rangle$. The table then gives
+$(s,\mu_w^i)\in[\gamma_1\cdot\gamma_2]_d$.
+
+\emph{Union.}
+Both sides are unions of the corresponding statements for $\gamma_1$
+and $\gamma_2$.
+
+\emph{Star.}
+If $(s,\mu)\in[\gamma_0^*]_d$, then $(s,\mu)\in[\gamma_0^k]_d$ for some
+$k$, and $k$ applications of the concatenation case produce a valid
+word $w\in\mathcal L(\tau(\gamma_0)^k)\subseteq
+\mathcal L(\tau(\gamma_0^*))$ with $\pi_\Sigma(w)=d(s)$ and
+$\mu_w^i=\mu$.
+Conversely, a valid $w\in\mathcal L(\tau(\gamma_0^*))$ factors as
+$w_1\cdots w_k$ with $w_r\in\mathcal L(\tau(\gamma_0))$. As in the
+concatenation case, the validity of $w$ forces every $w_r$ to be valid
+and the domains to be pairwise disjoint, so the concatenation case
+applied $k$ times gives
+$(s,\mu_w^i)\in[\gamma_0^k]_d\subseteq[\gamma_0^*]_d$.
+\end{proof}
+
+\begin{lemma}[Glushkov recognizes the expression]
+\label{lem:glushkov-language}
+For every ordinary regular expression $E$ over $\Omega$,
+$\mathcal L(M_E)=\mathcal L(E)$.
+\end{lemma}
+
+\begin{proof}
+This is the standard correctness of the position automaton; see
+\cite[Section~3.2]{GiammarresiPW98}. Briefly, the transitions out of
+state $0$ use $\operatorname{first}(E)$, a transition out of a position
+$i$ goes to a position in $\operatorname{follow}(i,E)$, and the final
+states are $\operatorname{last}(E)$ together with $0$ when
+$\varepsilon\in\mathcal L(E)$, which gives
+$\mathcal L(M_E)\subseteq\mathcal L(E)$. An induction on $E$ gives the
+reverse inclusion.
+\end{proof}
+
+\begin{lemma}[Word semantics equals VA semantics]
+\label{lem:word-va}
+For every ordinary regular expression $E$ over $\Omega$ and every
+document $d$,
+\[
+  \llbracket E\rrbracket_d=\llbracket M_E\rrbracket_d,
+\]
+where $M_E$ is read as a VA.
+\end{lemma}
+
+\begin{proof}
+Let $\mu\in\llbracket E\rrbracket_d$. Then $\mu=\mu_w$ for a valid
+$w\in\mathcal L(E)$ with $\pi_\Sigma(w)=d$. By
+Lemma~\ref{lem:glushkov-language}, $w$ labels an accepting path of
+$M_E$. Reading that path as a VA run over $d$ gives a valid accepting
+run $\rho$: letter transitions consume the letters of $w$, which spell
+$d$, and marker transitions keep the current position. The run starts
+at position $1$ and ends at $|d|+1$, and $\mu_\rho=\mu_w$, so
+$\mu\in\llbracket M_E\rrbracket_d$.
+
+Conversely, let $\mu\in\llbracket M_E\rrbracket_d$, say
+$\mu=\mu_\rho$ for a valid accepting run $\rho$ over $d$, and let $w$ be
+the sequence of labels of $\rho$. Then $w$ labels an accepting path, so
+$w\in\mathcal L(M_E)=\mathcal L(E)$; the validity of $\rho$ means that
+$w$ is valid; and the letters of $w$ are exactly $d$, so
+$\pi_\Sigma(w)=d$. Since $\rho$ starts at position $1$,
+$\mu_\rho=\mu_w$, and therefore $\mu\in\llbracket E\rrbracket_d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{theo:glushkov-correct}]
+Let $E=\tau(\gamma)$. Lemma~\ref{lem:rgx-word} applied to the whole
+document $s=[1,|d|+1\rangle$, together with $\mu_w^1=\mu_w$, gives
+$\llbracket\gamma\rrbracket_d=\llbracket E\rrbracket_d$.
+Lemma~\ref{lem:word-va} gives
+$\llbracket E\rrbracket_d=\llbracket M_E\rrbracket_d$, and $G_\gamma$
+is by definition $M_{\tau(\gamma)}$ read as a VA. Hence
+$\llbracket G_\gamma\rrbracket_d=\llbracket\gamma\rrbracket_d$.
+The last claim of the theorem follows from
+Lemma~\ref{lem:glushkov-language}, because the underlying NFA of
+$G_\gamma$ is $M_{\tau(\gamma)}$.
+\end{proof}

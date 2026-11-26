@@ -70,6 +70,8 @@ At this stage, the position automaton reads words over $\Omega$: each
 transition reads one letter or one marker as an ordinary alphabet symbol.
 There is one state per symbol occurrence and one additional initial state.
 
+%agregar correccion de epsilon en L(E') (esta escrito como E').
+
 \paragraph{5. Interpreting the automaton as a VA}
 For a regex formula $\gamma$ with $E=\tau(\gamma)$, define the
 associated \emph{Glushkov VA} to be
@@ -148,7 +150,7 @@ still be read. Consequently,
 The follow sets are
 \[
 \begin{array}{c|c}
- i & \operatorname{follow}(i,E)\\ \hline
+ i & \operatorname{follow}(i,\widehat{E})\\ \hline
  1 & \{2,3,4\}\\
  2 & \{2,3,4\}\\
  3 & \{2,3,4\}\\
@@ -220,6 +222,27 @@ The proof combines the equivalence between the two-layer semantics of
 $\gamma$ and the word semantics of $\tau(\gamma)$ with the correctness
 of the Glushkov construction for ordinary expressions; it is given in
 Appendix~\ref{app:glushkov-correctness}.
+
+%comentario1
+%definir la syntasis de esas expresiones (de la tabla) para despues conectarlo con la semantica
+
+%comentario2
+%la semantica del comienzo de 3.1 deberia estar arriba
+%como pasar de una expresion regular con variables a una expresion normal
+
+%comentario3
+%clarificar que los mapeos de variables vienen de la construcción
+
+%comentario4
+%consistencia con la notacion
+%usar E para regex normales, y gamma (no E') para regex con variables
+%usar gamma para regex con variables
+
+
+%lo de arriba está implementado
+
+%comentario5 (esto es lo que no sé)
+%demostrar que Gr es la misma semantica que r
 
 %comentario6
 %agregar nocion de 1 unambiguous con determinista
