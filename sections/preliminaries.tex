@@ -174,8 +174,6 @@ $\gamma^3$ for $\gamma\cdot\gamma\cdot\gamma$, and so forth.
 \noindent Source: Florenzano et al.~\cite[Table~2]{FlorenzanoRUVV20}.
 \par\smallskip
 
-\newpage
-
 \subsection{Variable-set automata}\label{subsec:va}
 
 For each $x\in\mathcal V$, introduce two distinct formal symbols:
@@ -466,3 +464,37 @@ the initial state, and every transition entering a position $j$ is
 labelled by $\ell_E(j)$. There is at most $n+n^2$ transitions, giving
 the quadratic worst-case transition bound stated
 in~\cite[Section~3.2]{GiammarresiPW98}.
+
+\subsection{One-unambiguous expressions}\label{subsec:one-unambiguous}
+
+The Glushkov automaton of an ordinary expression need not be
+deterministic. A syntactic condition that rules out this
+nondeterminism is one-unambiguity.
+
+\begin{definition}[One-unambiguous expression]
+\label{def:one-unambiguous}
+Let $E$ be an ordinary regular expression over a finite alphabet
+$\Delta$, and let $\widehat{E}$ be its marked expression. $E$ is
+\emph{one-unambiguous} (or \emph{1-unambiguous}) if no two distinct
+positions of $\widehat{E}$ with the same label occur in the same set
+$\operatorname{first}(E)$ or $\operatorname{follow}(i,E)$.
+\end{definition}
+
+Equivalently, the positions in $\operatorname{first}(E)$ have pairwise
+distinct labels, and so do the positions in each
+$\operatorname{follow}(i,E)$.
+
+\begin{theorem}[{\cite[Lemma~2.5]{BruggemannKleinW98}}]
+\label{theo:one-unambiguous-glushkov}
+An ordinary expression $E$ is one-unambiguous if and only if its
+Glushkov automaton $M_E$ is deterministic.
+\end{theorem}
+
+For a regex formula $\gamma$, we transfer the notion through the
+translation $\tau$: $\gamma$ is \emph{one-unambiguous} if
+$E=\tau(\gamma)$ is one-unambiguous. The labels of $E$ include the
+markers, so the definition also excludes two occurrences of the same
+marker in the same first or follow set. This can only happen when a
+variable is captured more than once; in the well-designed REQL
+fragment, variables are not reused and the condition concerns only the
+letters of $\Sigma$.
